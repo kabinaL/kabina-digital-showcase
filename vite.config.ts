@@ -9,10 +9,10 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-// GITHUB_PAGES=true builds a fully static, prerendered site under /kabina-portfolio/.
+// GITHUB_PAGES=true builds a fully static, prerendered site under /kabina-digital-showcase/.
 // Without it (Lovable preview/publish) the config is unchanged.
 const ghPages = process.env["GITHUB_PAGES"] === "true";
-const base = "/kabina-portfolio/";
+const base = "/kabina-digital-showcase/";
 
 export default defineConfig({
   tanstackStart: {
