@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Deployment
+- GitHub Pages build is opt-in via `GITHUB_PAGES=true` (`bun run build:gh-pages`, output `dist/client`, base `/kabina-portfolio/`); keep the default build unchanged so Lovable publishing keeps working.
+- Reference public files with `import.meta.env.BASE_URL`, never a bare leading `/`, so they resolve under the Pages base path.

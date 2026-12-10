@@ -9,10 +9,23 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// GITHUB_PAGES=true builds a fully static, prerendered site under /kabina-portfolio/.
+// Without it (Lovable preview/publish) the config is unchanged.
+const ghPages = process.env.GITHUB_PAGES === "true";
+const base = "/kabina-portfolio/";
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    ...(ghPages
+      ? {
+          router: { basepath: base },
+          prerender: { enabled: true, crawlLinks: true, autoSubfolderIndex: true },
+          pages: [{ path: "/" }],
+        }
+      : {}),
   },
+  ...(ghPages ? { nitro: false as const, vite: { base } } : {}),
 });
