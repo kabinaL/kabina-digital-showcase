@@ -2,9 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import {
   Github, Linkedin, Mail, Download, ArrowRight, Menu, X, Code2, Globe, BarChart3, Brain, ShieldCheck,
-  UtensilsCrossed, Zap, Briefcase, Award, Trophy, Users, Send, User,
+  UtensilsCrossed, Zap, Briefcase, Award, Trophy, Users, Send,
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/")({
 
 const LINKEDIN = "https://linkedin.com/in/kabina-l-698893380";
 const GITHUB = "https://github.com/kabinaL";
-const EMAIL = ""; // Add your email address here
+const EMAIL = "kabina601@gmail.com";
 const RESUME_URL = ""; // Add your resume PDF link here
 
 const nav = [
@@ -118,12 +119,11 @@ function Index() {
           <Reveal className="mx-auto">
             <div className="relative">
               <div className="absolute -inset-4 rounded-[2.5rem] opacity-60 blur-2xl" style={{ backgroundImage: "var(--gradient-brand)" }} />
-              {/* Replace this block with <img src="your-photo.jpg" alt="Kabina L" className="h-full w-full object-cover" /> */}
-              <div className="relative flex h-72 w-64 flex-col items-center justify-center gap-3 rounded-[2rem] border border-border bg-card/80 backdrop-blur md:h-96 md:w-80">
-                <div className="flex h-28 w-28 items-center justify-center rounded-full bg-accent text-navy"><User className="h-14 w-14" /></div>
-                <p className="font-display text-2xl text-navy">Kabina L</p>
-                <p className="text-sm text-muted-foreground">Your photo goes here</p>
-              </div>
+              <img
+                src={`${import.meta.env.BASE_URL}kabina.jpg`}
+                alt="Kabina L"
+                className="relative h-72 w-64 rounded-[2rem] border border-border object-cover shadow-[var(--shadow-soft)] md:h-96 md:w-80"
+              />
             </div>
           </Reveal>
         </div>
@@ -273,7 +273,8 @@ const schema = z.object({
 
 function ContactForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const [sending, setSending] = useState(false);
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const r = schema.safeParse(Object.fromEntries(new FormData(form)));
@@ -284,10 +285,15 @@ function ContactForm() {
       return;
     }
     setErrors({});
-    if (EMAIL) {
-      window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(r.data.subject)}&body=${encodeURIComponent(`${r.data.message}\n\n— ${r.data.name} (${r.data.email})`)}`;
+    if (sending) return;
+    setSending(true);
+    const { error } = await supabase.from("contact_submissions").insert(r.data);
+    setSending(false);
+    if (error) {
+      toast.error("Your message couldn't be sent", { description: "Please try again, or email kabina601@gmail.com directly." });
+      return;
     }
-    toast.success("Thanks for reaching out!", { description: "Your message is ready — I'll get back to you soon." });
+    toast.success("Thanks for reaching out!", { description: "Your message has been sent — I'll get back to you soon." });
     form.reset();
   };
   const f = "mt-1.5 w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-hidden transition focus:border-lavender focus:ring-3 focus:ring-ring/30";
@@ -302,7 +308,7 @@ function ContactForm() {
       </div>
       {field("subject", "Subject", <input name="subject" maxLength={150} className={f} />)}
       {field("message", "Message", <textarea name="message" rows={5} maxLength={1000} className={f} />)}
-      <button type="submit" className="inline-flex items-center gap-2 rounded-full bg-navy px-6 py-3 text-sm font-medium text-navy-foreground transition hover:-translate-y-0.5">Send Message <Send className="h-4 w-4" /></button>
+      <button type="submit" disabled={sending} className="inline-flex items-center gap-2 rounded-full bg-navy px-6 py-3 text-sm font-medium text-navy-foreground transition hover:-translate-y-0.5 disabled:opacity-60">{sending ? "Sending…" : "Send Message"} <Send className="h-4 w-4" /></button>
     </form>
   );
 }
